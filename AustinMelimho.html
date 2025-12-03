@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Fashion Online</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .product-img { height: 200px; object-fit: cover; }
+        .cart { position: fixed; top: 10px; right: 10px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); max-width: 300px; }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <!-- Header dengan Logo Baru -->
+    <header class="bg-purple-600 text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <img src="https://via.placeholder.com/150x50?text=StyleShop+Logo" alt="Logo Toko" class="h-12">
+            <h1 class="text-2xl font-bold">Toko Fashion Online</h1>
+        </div>
+    </header>
+
+    <!-- Navigasi Filter -->
+    <nav class="bg-white shadow p-4">
+        <div class="container mx-auto">
+            <button class="filter-btn bg-purple-500 text-white px-4 py-2 rounded mr-2" data-category="all">Semua</button>
+            <button class="filter-btn bg-gray-500 text-white px-4 py-2 rounded mr-2" data-category="baju">Baju</button>
+            <button class="filter-btn bg-gray-500 text-white px-4 py-2 rounded mr-2" data-category="aksesoris">Aksesoris</button>
+            <button class="filter-btn bg-gray-500 text-white px-4 py-2 rounded" data-category="sepatu">Sepatu</button>
+        </div>
+    </nav>
+
+    <!-- Produk -->
+    <main class="container mx-auto p-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="products">
+            <!-- Produk 1 -->
+            <div class="product bg-white p-4 rounded shadow product-baju">
+                <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=300" alt="Baju Casual" class="product-img w-full rounded">
+                <h3 class="text-lg font-semibold mt-2">Baju Casual</h3>
+                <p class="text-gray-600">Baju nyaman untuk sehari-hari.</p>
+                <p class="text-xl font-bold text-pink-600">Rp 150.000</p>
+                <button class="add-to-cart bg-pink-500 text-white px-4 py-2 rounded mt-2" data-name="Baju Casual" data-price="150000">Tambah ke Keranjang</button>
+            </div>
+            <!-- Produk 2 -->
+            <div class="product bg-white p-4 rounded shadow product-aksesoris">
+                <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=300" alt="Tas Selempang" class="product-img w-full rounded">
+                <h3 class="text-lg font-semibold mt-2">Tas Selempang</h3>
+                <p class="text-gray-600">Tas stylish untuk aksesoris.</p>
+                <p class="text-xl font-bold text-pink-600">Rp 200.000</p>
+                <button class="add-to-cart bg-pink-500 text-white px-4 py-2 rounded mt-2" data-name="Tas Selempang" data-price="200000">Tambah ke Keranjang</button>
+            </div>
+            <!-- Produk 3 -->
+            <div class="product bg-white p-4 rounded shadow product-sepatu">
+                <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?w=300" alt="Sepatu Running" class="product-img w-full rounded">
+                <h3 class="text-lg font-semibold mt-2">Sepatu Running</h3>
+                <p class="text-gray-600">Sepatu untuk olahraga.</p>
+                <p class="text-xl font-bold text-pink-600">Rp 300.000</p>
+                <button class="add-to-cart bg-pink-500 text-white px-4 py-2 rounded mt-2" data-name="Sepatu Running" data-price="300000">Tambah ke Keranjang</button>
+            </div>
+            <!-- Tambahkan produk lainnya di sini -->
+        </div>
+    </main>
+
+    <!-- Keranjang Belanja -->
+    <div class="cart hidden" id="cart">
+        <h4 class="text-lg font-bold mb-2">Keranjang Belanja</h4>
+        <ul id="cart-items" class="list-disc pl-4"></ul>
+        <p class="mt-2 font-semibold">Total: Rp <span id="total">0</span></p>
+        <button class="bg-purple-500 text-white px-4 py-2 rounded mt-2" onclick="checkout()">Checkout</button>
+        <button class="bg-red-500 text-white px-4 py-2 rounded mt-2 ml-2" onclick="clearCart()">Kosongkan Keranjang</button>
+    </div>
+
+    <script>
+        let cart = [];
+        let total = 0;
+
+        // Tambah ke keranjang
+        document.querySelectorAll('.add-to-cart').forEach(button => {
+            button.addEventListener('click', () => {
+                const name = button.getAttribute('data-name');
+                const price = parseInt(button.getAttribute('data-price'));
+                cart.push({ name, price });
+                total += price;
+                updateCart();
+                document.getElementById('cart').classList.remove('hidden');
+            });
+        });
+
+        // Update keranjang
+        function updateCart() {
+            const cartList = document.getElementById('cart-items');
+            cartList.innerHTML = '';
+            cart.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.textContent = `${item.name} - Rp ${item.price}`;
+                const removeBtn = document.createElement('button');
+                removeBtn.textContent = 'Hapus';
+                removeBtn.className = 'text-red-500 ml-2';
+                removeBtn.onclick = () => removeItem(index);
+                li.appendChild(removeBtn);
+                cartList.appendChild(li);
+            });
+            document.getElementById('total').textContent = total;
+        }
+
+        // Hapus item
+        function removeItem(index) {
+            total -= cart[index].price;
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        // Kosongkan keranjang
+        function clearCart() {
+            cart = [];
+            total = 0;
+            updateCart();
+            document.getElementById('cart').classList.add('hidden');
+        }
+
+        // Checkout (simulasi)
+        function checkout() {
+            alert('Checkout berhasil! Total: Rp ' + total);
+            clearCart();
+        }
+
+        // Filter produk
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const category = btn.getAttribute('data-category');
+                document.querySelectorAll('.product').forEach(prod => {
+                    if (category === 'all' || prod.classList.contains('product-' + category)) {
+                        prod.style.display = 'block';
+                    } else {
+                        prod.style.display = 'none';
+                    }
+                });
+                // Update tombol aktif
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.replace('bg-purple-500', 'bg-gray-500'));
+                btn.classList.replace('bg-gray-500', 'bg-purple-500');
+            });
+        });
+    </script>
+</body>
+</html>
